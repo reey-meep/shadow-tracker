@@ -1,0 +1,2522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0d1f3c">
+<title>Shadow Day Tracker · Alpha School</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%230055ff' rx='20'/%3E%3Ctext x='50' y='72' text-anchor='middle' font-family='Georgia,serif' font-size='70' font-weight='600' fill='white'%3EA%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #fafaf7;
+    --bg-warm: #f4f3ed;
+    --surface: #ffffff;
+    --surface-tint: #f7f7f3;
+    
+    --ink: #0a0a0a;
+    --ink-2: #2a2a2a;
+    --ink-3: #5a5a58;
+    --ink-4: #8a8a86;
+    --ink-5: #b5b5b0;
+    
+    --rule: #e6e5dd;
+    --rule-2: #d8d6cc;
+    --rule-soft: #f0efe8;
+    
+    --primary: #0055ff;
+    --primary-deep: #0040cc;
+    --primary-soft: #e6efff;
+    --primary-tint: #f0f5ff;
+    
+    --navy: #0d1f3c;
+    --navy-mid: #1a3460;
+    
+    --coral: #ff5a36;
+    --coral-deep: #e64422;
+    --coral-soft: #ffe6df;
+    
+    --green: #2d8659;
+    --green-soft: #d9efe2;
+    
+    --red: #c13832;
+    --red-soft: #fae0de;
+    
+    --shadow-xs: 0 1px 0 rgba(10, 10, 10, 0.04);
+    --shadow-sm: 0 1px 2px rgba(10, 10, 10, 0.05), 0 1px 3px rgba(10, 10, 10, 0.04);
+    --shadow-md: 0 4px 16px rgba(10, 10, 10, 0.06), 0 1px 3px rgba(10, 10, 10, 0.04);
+    --shadow-lg: 0 12px 40px rgba(13, 31, 60, 0.14), 0 4px 12px rgba(10, 10, 10, 0.06);
+    --shadow-primary: 0 4px 20px rgba(0, 85, 255, 0.18);
+    
+    --serif: 'Instrument Serif', Georgia, serif;
+    --sans: 'Inter Tight', -apple-system, BlinkMacSystemFont, sans-serif;
+    --mono: 'JetBrains Mono', 'SF Mono', Menlo, monospace;
+    
+    --radius: 6px;
+    --radius-lg: 10px;
+  }
+  
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  
+  html, body { overflow-x: hidden; }
+  
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+    padding: 28px 20px 100px;
+    max-width: 640px;
+    margin: 0 auto;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-feature-settings: 'ss01', 'ss02', 'cv11';
+  }
+  
+  /* ===== HEADER ===== */
+  .header {
+    margin-bottom: 32px;
+    position: relative;
+  }
+  
+  .brand-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  
+  .brand-mark {
+    width: 28px;
+    height: 28px;
+    background: var(--primary);
+    border-radius: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--serif);
+    font-size: 19px;
+    color: white;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    box-shadow: var(--shadow-primary);
+  }
+  
+  .brand-name {
+    font-family: var(--mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: var(--ink-3);
+    font-weight: 500;
+  }
+  
+  h1 {
+    font-family: var(--serif);
+    font-size: 52px;
+    font-weight: 400;
+    line-height: 0.95;
+    letter-spacing: -0.025em;
+    margin-bottom: 12px;
+    color: var(--navy);
+  }
+  
+  h1 em {
+    font-style: italic;
+    color: var(--primary);
+  }
+  
+  .subtitle {
+    font-size: 15px;
+    color: var(--ink-3);
+    line-height: 1.55;
+    max-width: 480px;
+    font-weight: 400;
+  }
+  
+  /* ===== TOP BAR (saved candidates + reset) ===== */
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 24px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--rule);
+  }
+  
+  .saved-toggle {
+    background: var(--surface);
+    border: 1px solid var(--rule-2);
+    color: var(--ink-2);
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 9px 14px;
+    border-radius: var(--radius);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.15s;
+  }
+  
+  .saved-toggle:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+    background: var(--primary-tint);
+  }
+  
+  .saved-count {
+    font-family: var(--mono);
+    font-size: 11px;
+    background: var(--ink-2);
+    color: white;
+    padding: 2px 7px;
+    border-radius: 99px;
+    font-weight: 600;
+    min-width: 20px;
+    text-align: center;
+  }
+  
+  .saved-toggle:hover .saved-count {
+    background: var(--primary);
+  }
+  
+  .autosave-indicator {
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--ink-4);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  
+  .autosave-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 0 0 rgba(45, 134, 89, 0.4);
+    animation: pulse 2.5s infinite;
+  }
+  
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(45, 134, 89, 0.5); }
+    70% { box-shadow: 0 0 0 6px rgba(45, 134, 89, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(45, 134, 89, 0); }
+  }
+  
+  /* ===== CANDIDATE INPUT ===== */
+  .candidate-block {
+    margin-bottom: 24px;
+  }
+  
+  .input-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: var(--ink-4);
+    font-weight: 500;
+    margin-bottom: 10px;
+    display: block;
+  }
+  
+  .candidate-name {
+    width: 100%;
+    padding: 14px 16px;
+    border: 1px solid var(--rule-2);
+    border-radius: var(--radius);
+    background: var(--surface);
+    font-family: var(--serif);
+    font-size: 26px;
+    font-weight: 400;
+    color: var(--navy);
+    letter-spacing: -0.015em;
+    transition: all 0.2s;
+    box-shadow: var(--shadow-xs);
+  }
+  
+  .candidate-name::placeholder {
+    color: var(--ink-5);
+    font-style: italic;
+  }
+  
+  .candidate-name:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-soft);
+  }
+  
+  /* ===== PROGRESS ===== */
+  .progress-wrap {
+    margin-bottom: 36px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  
+  .progress-bar {
+    flex: 1;
+    height: 4px;
+    background: var(--rule-soft);
+    border-radius: 99px;
+    overflow: hidden;
+    position: relative;
+  }
+  
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--primary) 0%, var(--coral) 100%);
+    transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    width: 0%;
+    border-radius: 99px;
+  }
+  
+  .progress-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-3);
+    letter-spacing: 0.05em;
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
+    min-width: 32px;
+    text-align: right;
+  }
+  
+  /* ===== SECTION DIVIDER ===== */
+  .section-divider {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 44px 0 20px;
+  }
+  
+  .section-divider-text {
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.22em;
+    color: var(--ink-4);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  
+  .section-divider::before,
+  .section-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--rule);
+  }
+  
+  /* ===== TASK CARDS ===== */
+  .task-card {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-lg);
+    margin-bottom: 14px;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: var(--shadow-xs);
+    overflow: hidden;
+    position: relative;
+  }
+  
+  .task-card:hover {
+    border-color: var(--rule-2);
+    box-shadow: var(--shadow-sm);
+  }
+  
+  .task-card.complete {
+    border-color: var(--green);
+    background: linear-gradient(180deg, var(--green-soft) 0%, var(--surface) 25%);
+  }
+  
+  .task-card.skipped {
+    opacity: 0.55;
+    background: var(--bg-warm);
+  }
+  
+  .task-card.tech-task {
+    background: linear-gradient(180deg, var(--primary-tint) 0%, var(--surface) 30%);
+  }
+  
+  .task-card.tech-task.complete {
+    background: linear-gradient(180deg, var(--green-soft) 0%, var(--surface) 25%);
+  }
+  
+  .task-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    cursor: pointer;
+    user-select: none;
+    padding: 18px 20px;
+    gap: 16px;
+  }
+  
+  .task-header-content { flex: 1; }
+  
+  .task-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+  
+  .task-number {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--ink-4);
+    font-weight: 600;
+    letter-spacing: 0.05em;
+  }
+  
+  .task-time {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--ink-4);
+    letter-spacing: 0.05em;
+  }
+  
+  .tech-pill {
+    background: var(--primary);
+    color: white;
+    font-family: var(--mono);
+    font-size: 9px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 99px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  
+  .task-title {
+    font-family: var(--serif);
+    font-size: 24px;
+    font-weight: 400;
+    line-height: 1.15;
+    color: var(--navy);
+    letter-spacing: -0.015em;
+  }
+  
+  .task-status {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1.5px solid var(--rule-2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    flex-shrink: 0;
+    background: var(--surface);
+    transition: all 0.3s;
+    color: var(--ink-4);
+  }
+  
+  .task-status.complete {
+    background: var(--green);
+    border-color: var(--green);
+    color: white;
+  }
+  
+  .task-status.skipped {
+    background: var(--ink-4);
+    border-color: var(--ink-4);
+    color: white;
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0;
+  }
+  
+  .task-body {
+    display: none;
+    padding: 0 20px 20px;
+    border-top: 1px solid var(--rule-soft);
+    margin-top: 8px;
+  }
+  
+  .task-body.open { display: block; }
+  
+  .skip-row {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 14px;
+    margin-bottom: 4px;
+  }
+  
+  .skip-btn {
+    background: transparent;
+    border: 1px solid var(--rule-2);
+    color: var(--ink-3);
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 7px 12px;
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  
+  .skip-btn:hover {
+    border-color: var(--ink-3);
+    color: var(--ink);
+  }
+  
+  .skip-btn.active {
+    background: var(--ink-2);
+    color: white;
+    border-color: var(--ink-2);
+  }
+  
+  /* ===== SETUP BOX ===== */
+  .setup-box {
+    background: var(--surface-tint);
+    border: 1px solid var(--rule);
+    border-left: 3px solid var(--navy);
+    padding: 14px 16px;
+    margin-top: 16px;
+    margin-bottom: 18px;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--ink-2);
+    border-radius: var(--radius);
+  }
+  
+  .setup-label {
+    font-family: var(--mono);
+    font-weight: 600;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: var(--navy);
+    margin-bottom: 8px;
+    display: block;
+  }
+  
+  .setup-content {
+    white-space: pre-line;
+  }
+  
+  /* ===== QUESTIONS ===== */
+  .question {
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid var(--rule-soft);
+  }
+  
+  .question:first-of-type {
+    border-top: none;
+    margin-top: 6px;
+    padding-top: 0;
+  }
+  
+  .question-text {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 4px;
+    line-height: 1.4;
+    color: var(--ink);
+    letter-spacing: -0.005em;
+  }
+  
+  .question-meta {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--ink-4);
+    margin-bottom: 14px;
+    letter-spacing: 0.06em;
+    font-weight: 500;
+  }
+  
+  /* ===== OPTION BUTTONS (DESCRIPTIVE) ===== */
+  .options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  
+  .option-btn {
+    padding: 12px 14px;
+    border: 1.5px solid var(--rule-2);
+    background: var(--surface);
+    border-radius: var(--radius);
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+    color: var(--ink-2);
+    line-height: 1.3;
+    text-align: left;
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+  }
+  
+  .option-btn:active { transform: scale(0.98); }
+  .option-btn:hover {
+    border-color: var(--ink-4);
+    background: var(--surface-tint);
+  }
+  
+  .option-btn.selected[data-rank="exceeds"] {
+    background: var(--green);
+    border-color: var(--green);
+    color: white;
+    box-shadow: 0 2px 8px rgba(45, 134, 89, 0.25);
+    font-weight: 600;
+  }
+  
+  .option-btn.selected[data-rank="meets"] {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: white;
+    box-shadow: var(--shadow-primary);
+    font-weight: 600;
+  }
+  
+  .option-btn.selected[data-rank="below"] {
+    background: var(--coral);
+    border-color: var(--coral);
+    color: white;
+    box-shadow: 0 2px 8px rgba(255, 90, 54, 0.25);
+    font-weight: 600;
+  }
+  
+  .option-btn.selected[data-rank="na"] {
+    background: var(--ink-3);
+    border-color: var(--ink-3);
+    color: white;
+    font-weight: 600;
+  }
+  
+  /* Rubric card uses simpler 4-button layout */
+  .rubric-card .options {
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    gap: 6px;
+  }
+  
+  .rubric-card .option-btn {
+    justify-content: center;
+    text-align: center;
+    padding: 12px 6px;
+    font-size: 12px;
+  }
+  
+  /* ===== NOTE INPUT ===== */
+  .note-input {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1px solid var(--rule-2);
+    border-radius: var(--radius);
+    font-family: var(--serif);
+    font-size: 15px;
+    font-style: italic;
+    margin-top: 10px;
+    resize: vertical;
+    min-height: 38px;
+    background: var(--surface);
+    color: var(--ink);
+    transition: all 0.15s;
+    line-height: 1.45;
+  }
+  
+  .note-input::placeholder {
+    color: var(--ink-5);
+    font-style: italic;
+  }
+  
+  .note-input:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-soft);
+  }
+  
+  /* ===== RUBRIC CARD ===== */
+  .rubric-card {
+    background: var(--surface);
+    border: 2px solid var(--primary);
+    border-radius: var(--radius-lg);
+    padding: 24px 20px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow-md);
+    position: relative;
+  }
+  
+  .rubric-header {
+    text-align: center;
+    margin-bottom: 8px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--rule);
+  }
+  
+  .rubric-eyebrow {
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.22em;
+    color: var(--primary);
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+  
+  .rubric-title {
+    font-family: var(--serif);
+    font-size: 28px;
+    font-weight: 400;
+    color: var(--navy);
+    font-style: italic;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+  
+  .rubric-helper {
+    font-size: 13px;
+    color: var(--ink-3);
+    margin-top: 8px;
+  }
+  
+  .rubric-dim {
+    margin-top: 18px;
+    padding-top: 18px;
+    border-top: 1px solid var(--rule-soft);
+  }
+  
+  .rubric-dim:first-of-type {
+    border-top: none;
+    margin-top: 18px;
+    padding-top: 0;
+  }
+  
+  .rubric-dim-title {
+    font-family: var(--serif);
+    font-size: 19px;
+    font-weight: 400;
+    margin-bottom: 4px;
+    color: var(--navy);
+    letter-spacing: -0.01em;
+  }
+  
+  .rubric-dim-desc {
+    font-size: 13px;
+    color: var(--ink-3);
+    margin-bottom: 12px;
+    line-height: 1.5;
+  }
+  
+  .toggle-tier-btn {
+    background: none;
+    border: none;
+    color: var(--ink-4);
+    font-family: var(--sans);
+    font-size: 12px;
+    cursor: pointer;
+    padding: 8px 0 4px;
+    margin-top: 4px;
+    transition: color 0.2s;
+    font-weight: 500;
+  }
+  
+  .toggle-tier-btn:hover { color: var(--primary); }
+  .toggle-tier-btn::after { content: ' →'; }
+  
+  .tier-text {
+    font-size: 13px;
+    color: var(--ink-2);
+    line-height: 1.65;
+    padding: 12px 14px;
+    background: var(--surface-tint);
+    border-left: 2px solid var(--primary);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    display: none;
+    margin-top: 8px;
+  }
+  
+  .tier-text.visible { display: block; }
+  
+  .tier-text strong {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--navy);
+    font-weight: 600;
+  }
+  
+  .tier-text br + strong { display: inline-block; margin-top: 8px; }
+  
+  /* ===== FINAL CALL ===== */
+  .summary-section {
+    margin-top: 24px;
+    padding: 32px 26px;
+    background: var(--navy);
+    background-image: 
+      radial-gradient(at 0% 0%, rgba(0, 85, 255, 0.4) 0%, transparent 55%),
+      radial-gradient(at 100% 100%, rgba(255, 90, 54, 0.18) 0%, transparent 55%);
+    color: white;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .summary-eyebrow {
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.22em;
+    color: rgba(255, 255, 255, 0.7);
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+  
+  .summary-section h2 {
+    font-family: var(--serif);
+    font-size: 38px;
+    font-weight: 400;
+    margin-bottom: 24px;
+    color: white;
+    font-style: italic;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+  }
+  
+  .summary-question {
+    margin-bottom: 22px;
+  }
+  
+  .summary-question label {
+    display: block;
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    margin-bottom: 10px;
+    color: rgba(255, 255, 255, 0.65);
+    font-weight: 600;
+  }
+  
+  .summary-question textarea {
+    width: 100%;
+    padding: 14px 16px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: var(--radius);
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 16px;
+    background: rgba(255, 255, 255, 0.06);
+    color: white;
+    min-height: 72px;
+    resize: vertical;
+    line-height: 1.5;
+    transition: all 0.2s;
+  }
+  
+  .summary-question textarea::placeholder {
+    color: rgba(255, 255, 255, 0.4);
+  }
+  
+  .summary-question textarea:focus {
+    outline: none;
+    border-color: rgba(255, 255, 255, 0.5);
+    background: rgba(255, 255, 255, 0.1);
+  }
+  
+  .hire-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  
+  .hire-btn {
+    padding: 16px;
+    border: 1.5px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.04);
+    color: white;
+    border-radius: var(--radius);
+    font-family: var(--serif);
+    font-size: 22px;
+    font-weight: 400;
+    font-style: italic;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: -0.015em;
+  }
+  
+  .hire-btn:hover { background: rgba(255, 255, 255, 0.1); }
+  
+  .hire-btn.selected[data-value="yes"] {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: white;
+    box-shadow: 0 4px 16px rgba(0, 85, 255, 0.45);
+  }
+  
+  .hire-btn.selected[data-value="no"] {
+    background: var(--coral);
+    border-color: var(--coral);
+    color: white;
+    box-shadow: 0 4px 16px rgba(255, 90, 54, 0.4);
+  }
+  
+  /* ===== ACTION BUTTONS ===== */
+  .generate-btn {
+    width: 100%;
+    padding: 16px;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: var(--radius);
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+    cursor: pointer;
+    margin-top: 18px;
+    transition: all 0.2s;
+    box-shadow: var(--shadow-primary);
+  }
+  
+  .generate-btn:hover {
+    background: var(--primary-deep);
+    transform: translateY(-1px);
+    box-shadow: 0 8px 24px rgba(0, 85, 255, 0.3);
+  }
+  
+  .generate-btn:active { transform: translateY(0); }
+  
+  /* ===== OUTPUT SECTION ===== */
+  .output-section {
+    margin-top: 24px;
+    background: var(--surface);
+    border: 2px solid var(--green);
+    border-radius: var(--radius-lg);
+    padding: 26px 22px;
+    display: none;
+    box-shadow: var(--shadow-md);
+  }
+  
+  .output-section.visible { display: block; }
+  
+  .output-header {
+    text-align: center;
+    margin-bottom: 18px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--rule);
+  }
+  
+  .output-header h3 {
+    font-family: var(--serif);
+    font-size: 28px;
+    font-weight: 400;
+    color: var(--navy);
+    font-style: italic;
+    margin-bottom: 6px;
+    letter-spacing: -0.02em;
+  }
+  
+  .output-meta {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-4);
+    letter-spacing: 0.05em;
+  }
+  
+  .output-meta strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  
+  .skip-warning {
+    background: var(--surface-tint);
+    border: 1px solid var(--rule);
+    border-left: 3px solid var(--coral);
+    padding: 12px 14px;
+    border-radius: var(--radius);
+    font-size: 13px;
+    color: var(--ink-2);
+    margin-bottom: 16px;
+    line-height: 1.5;
+  }
+  
+  .output-subhead {
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: var(--ink-4);
+    margin: 18px 0 8px;
+    font-weight: 600;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--rule-soft);
+  }
+  
+  .output-subhead:first-of-type { margin-top: 4px; }
+  
+  .output-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--rule-soft);
+    font-size: 13px;
+    gap: 12px;
+  }
+  
+  .output-row:last-child { border-bottom: none; }
+  
+  .output-q {
+    flex: 1;
+    color: var(--ink-2);
+    line-height: 1.4;
+  }
+  
+  .output-a {
+    font-weight: 600;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  
+  .output-a.yes { color: var(--green); }
+  .output-a.no { color: var(--coral-deep); }
+  .output-a.na { color: var(--ink-4); font-style: italic; }
+  
+  .rubric-tier-display {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 99px;
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  
+  .rubric-tier-display.exceeds { background: var(--green); color: white; }
+  .rubric-tier-display.meets { background: var(--primary); color: white; }
+  .rubric-tier-display.below { background: var(--coral); color: white; }
+  .rubric-tier-display.na { background: var(--ink-4); color: white; }
+  
+  .output-justify {
+    margin-top: 22px;
+    padding: 18px;
+    background: var(--bg-warm);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    font-family: var(--serif);
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--ink);
+  }
+  
+  .output-justify-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: var(--primary);
+    margin-bottom: 10px;
+    display: block;
+    font-style: normal;
+    font-weight: 600;
+  }
+  
+  .output-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 18px;
+    flex-wrap: wrap;
+  }
+  
+  .copy-btn {
+    flex: 1;
+    min-width: 140px;
+    padding: 12px 14px;
+    background: var(--navy);
+    color: white;
+    border: none;
+    border-radius: var(--radius);
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  
+  .copy-btn:hover {
+    background: var(--ink);
+    transform: translateY(-1px);
+  }
+  
+  .copy-btn.secondary {
+    background: transparent;
+    color: var(--navy);
+    border: 1.5px solid var(--rule-2);
+  }
+  
+  .copy-btn.secondary:hover {
+    background: var(--surface-tint);
+    border-color: var(--navy);
+  }
+  
+  .save-candidate-btn {
+    width: 100%;
+    margin-top: 10px;
+    padding: 13px;
+    background: var(--coral);
+    color: white;
+    border: none;
+    border-radius: var(--radius);
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 2px 8px rgba(255, 90, 54, 0.2);
+  }
+  
+  .save-candidate-btn:hover {
+    background: var(--coral-deep);
+    transform: translateY(-1px);
+  }
+  
+  .reset-btn {
+    width: 100%;
+    margin-top: 28px;
+    padding: 13px;
+    background: transparent;
+    color: var(--ink-3);
+    border: 1px solid var(--rule-2);
+    border-radius: var(--radius);
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  
+  .reset-btn:hover {
+    border-color: var(--coral);
+    color: var(--coral);
+  }
+  
+  /* ===== SAVED CANDIDATES PANEL ===== */
+  .saved-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(13, 31, 60, 0.6);
+    backdrop-filter: blur(6px);
+    z-index: 100;
+    display: none;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 40px 16px;
+    overflow-y: auto;
+  }
+  
+  .saved-overlay.visible {
+    display: flex;
+    animation: fadeIn 0.2s ease-out;
+  }
+  
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  
+  .saved-panel {
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    padding: 28px 24px;
+    max-width: 560px;
+    width: 100%;
+    box-shadow: var(--shadow-lg);
+    animation: slideUp 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  
+  @keyframes slideUp {
+    from { transform: translateY(20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  
+  .saved-panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 22px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--rule);
+  }
+  
+  .saved-panel h3 {
+    font-family: var(--serif);
+    font-size: 30px;
+    font-weight: 400;
+    color: var(--navy);
+    font-style: italic;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+  }
+  
+  .saved-panel-eyebrow {
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    color: var(--primary);
+    margin-bottom: 4px;
+    font-weight: 600;
+  }
+  
+  .close-panel-btn {
+    background: var(--surface-tint);
+    border: 1px solid var(--rule-2);
+    color: var(--ink-3);
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius);
+    cursor: pointer;
+    font-size: 16px;
+    line-height: 1;
+    transition: all 0.15s;
+    flex-shrink: 0;
+  }
+  
+  .close-panel-btn:hover {
+    background: var(--coral-soft);
+    color: var(--coral-deep);
+    border-color: var(--coral);
+  }
+  
+  .saved-empty {
+    text-align: center;
+    padding: 32px 16px;
+    color: var(--ink-4);
+    font-family: var(--serif);
+    font-size: 17px;
+    font-style: italic;
+    line-height: 1.5;
+  }
+  
+  .saved-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  
+  .saved-entry {
+    border: 1px solid var(--rule-2);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    background: var(--surface);
+    transition: all 0.2s;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  
+  .saved-entry:hover {
+    border-color: var(--primary);
+    box-shadow: var(--shadow-sm);
+  }
+  
+  .saved-entry-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  
+  .saved-entry-name {
+    font-family: var(--serif);
+    font-size: 22px;
+    color: var(--navy);
+    font-weight: 400;
+    letter-spacing: -0.015em;
+    line-height: 1.15;
+  }
+  
+  .saved-entry-meta {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--ink-4);
+    letter-spacing: 0.05em;
+  }
+  
+  .saved-entry-hire {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 99px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    flex-shrink: 0;
+  }
+  
+  .saved-entry-hire.yes { background: var(--green-soft); color: #196b41; }
+  .saved-entry-hire.no { background: var(--coral-soft); color: var(--coral-deep); }
+  .saved-entry-hire.unset { background: var(--rule-soft); color: var(--ink-4); }
+  
+  .saved-entry-actions {
+    display: flex;
+    gap: 6px;
+  }
+  
+  .saved-action-btn {
+    flex: 1;
+    padding: 8px 10px;
+    border: 1px solid var(--rule-2);
+    background: var(--surface);
+    border-radius: var(--radius);
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    color: var(--ink-2);
+  }
+  
+  .saved-action-btn.load:hover {
+    border-color: var(--primary);
+    background: var(--primary-tint);
+    color: var(--primary-deep);
+  }
+  
+  .saved-action-btn.delete:hover {
+    border-color: var(--coral);
+    background: var(--coral-soft);
+    color: var(--coral-deep);
+  }
+  
+  /* ===== TOAST ===== */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(120%);
+    background: var(--navy);
+    color: white;
+    padding: 12px 20px;
+    border-radius: var(--radius);
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 500;
+    box-shadow: var(--shadow-lg);
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 200;
+    border: 1px solid var(--primary);
+  }
+  
+  .toast.visible {
+    transform: translateX(-50%) translateY(0);
+  }
+  
+  /* ===== FOOTER ===== */
+  .footer {
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--rule);
+    text-align: center;
+    font-family: var(--serif);
+    font-size: 14px;
+    font-style: italic;
+    color: var(--ink-4);
+    line-height: 1.6;
+  }
+  
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 480px) {
+    body { padding: 24px 16px 80px; }
+    h1 { font-size: 42px; }
+    .task-title { font-size: 21px; }
+    .summary-section { padding: 26px 20px; }
+    .summary-section h2 { font-size: 30px; }
+    .options { gap: 6px; }
+    .option-btn { font-size: 12px; padding: 11px 12px; }
+    .rubric-card .option-btn { font-size: 11px; padding: 10px 4px; }
+    .saved-panel { padding: 24px 18px; }
+    .saved-panel h3 { font-size: 26px; }
+  }
+  
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  
+  .header { animation: fadeInUp 0.5s ease-out; }
+  .top-bar { animation: fadeInUp 0.5s 0.05s ease-out backwards; }
+  .candidate-block { animation: fadeInUp 0.5s 0.1s ease-out backwards; }
+  .progress-wrap { animation: fadeInUp 0.5s 0.15s ease-out backwards; }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="brand-row">
+    <div class="brand-mark">A</div>
+    <div class="brand-name">Alpha School · Internal</div>
+  </div>
+  <h1>Shadow Day <em>Tracker</em></h1>
+  <p class="subtitle">Tap through as the day unfolds. Skip tasks you didn't run. Form responses, the official rubric, and your justification all auto-write at the end.</p>
+</header>
+
+<div class="top-bar">
+  <button class="saved-toggle" onclick="openSavedPanel()">
+    Saved Candidates
+    <span class="saved-count" id="savedCount">0</span>
+  </button>
+  <div class="autosave-indicator">
+    <span class="autosave-dot"></span>
+    <span>Auto-saved</span>
+  </div>
+</div>
+
+<div class="candidate-block">
+  <label class="input-label">Candidate Name</label>
+  <input type="text" class="candidate-name" id="candidateName" placeholder="Their name…">
+</div>
+
+<div class="progress-wrap">
+  <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+  <div class="progress-label" id="progressLabel">0%</div>
+</div>
+
+<div id="tasksContainer"></div>
+
+<div class="section-divider">
+  <span class="section-divider-text">Rubric Wrap-Up</span>
+</div>
+<div id="rubricContainer"></div>
+
+<div class="section-divider">
+  <span class="section-divider-text">Final Call</span>
+</div>
+
+<div class="summary-section">
+  <div class="summary-eyebrow">The Decision</div>
+  <h2>Should we hire?</h2>
+  <div class="summary-question">
+    <div class="hire-buttons">
+      <button class="hire-btn" data-value="yes" onclick="setHire('yes')">Yes</button>
+      <button class="hire-btn" data-value="no" onclick="setHire('no')">No</button>
+    </div>
+  </div>
+  <div class="summary-question">
+    <label>One Last Note (Optional)</label>
+    <textarea id="finalNote" placeholder="Standout moments, hesitations, specific quotes from the day…"></textarea>
+  </div>
+</div>
+
+<button class="generate-btn" onclick="generateOutput()">Generate Form Responses</button>
+
+<div class="output-section" id="outputSection">
+  <div class="output-header">
+    <h3>Your Responses</h3>
+    <div class="output-meta" id="outputMeta"></div>
+  </div>
+  <div id="outputContent"></div>
+  <div class="output-actions">
+    <button class="copy-btn" onclick="copyJustification()">Copy Justification</button>
+    <button class="copy-btn secondary" onclick="copyFullSummary()">Copy Full Summary</button>
+  </div>
+  <button class="save-candidate-btn" onclick="saveCurrentCandidate()">Save This Candidate to History</button>
+</div>
+
+<button class="reset-btn" onclick="resetAll()">Reset for next candidate</button>
+
+<footer class="footer">
+  Built for guides, by guides · Alpha School
+</footer>
+
+<!-- Saved candidates overlay -->
+<div class="saved-overlay" id="savedOverlay" onclick="closeSavedPanel(event)">
+  <div class="saved-panel" onclick="event.stopPropagation()">
+    <div class="saved-panel-header">
+      <div>
+        <div class="saved-panel-eyebrow">Archive</div>
+        <h3>Saved Candidates</h3>
+      </div>
+      <button class="close-panel-btn" onclick="closeSavedPanel()">✕</button>
+    </div>
+    <div id="savedList"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = 'alphaShadowTracker_v6';
+const CANDIDATES_KEY = 'alphaShadowTracker_candidates_v2';
+
+// ============================================================
+// TASK DEFINITIONS WITH DESCRIPTIVE LABELS
+// Each option has a `rank` (exceeds/meets/below/na) for grading,
+// and a `label` describing the actual observed behavior.
+// ============================================================
+const tasks = [
+  {
+    id: 'launch',
+    time: '8:45 AM · 5 min',
+    title: 'Cold Launch',
+    setup: 'At arrival, tell them: "You\'ll run the first 90 seconds of launch. Get the room seated, introduce yourself, run one quick energizer or get-to-know-you. I take over after." No prep time.',
+    questions: [
+      { id: 'q1', text: 'Smiling and visible enthusiasm?', meta: 'Form Q1 · Warmth',
+        options: [
+          { rank: 'exceeds', label: 'Energizing presence, lit up the room' },
+          { rank: 'meets', label: 'Smiled, warm, friendly' },
+          { rank: 'below', label: 'Flat affect or stiff' },
+          { rank: 'na', label: 'N/A' }
+        ]
+      },
+      { id: 'q4', text: 'Genuine vs performative with kids?', meta: 'Form Q4 · Warmth',
+        options: [
+          { rank: 'exceeds', label: 'Visibly delighted by them' },
+          { rank: 'meets', label: 'Genuinely engaged' },
+          { rank: 'below', label: 'Performative or going through motions' },
+          { rank: 'na', label: 'N/A' }
+        ]
+      },
+      { id: 'q5_a', text: 'How did they take on the launch?', meta: 'Form Q5 · Initiative',
+        options: [
+          { rank: 'exceeds', label: 'Owned it immediately' },
+          { rank: 'meets', label: 'Took it on without much pushback' },
+          { rank: 'below', label: 'Hesitated or needed extra prompting' },
+          { rank: 'na', label: 'N/A' }
+        ]
+      },
+      { id: 'launch_command', text: 'Held the room?', meta: 'Communication signal',
+        options: [
+          { rank: 'exceeds', label: 'Commanded with ease' },
+          { rank: 'meets', label: 'Got attention and kept it' },
+          { rank: 'below', label: 'Quiet or lost the room' },
+          { rank: 'na', label: 'N/A' }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'data',
+    time: '2HR Block 1 · 10 min',
+    title: 'The Data Task',
+    setup: 'Share the daily or weekly update sheet from your campus DRI. Ask: "Open this on the laptop, look it over for 10 min, and tell me which two kids you\'d check in with first, and why."\n\nWatch HOW they navigate the Sheet. Sort? Filter? Highlight? Or just scroll and squint?',
+    questions: [
+      { id: 'q6', text: 'Quality of clarifying questions?', meta: 'Form Q6 · Initiative',
+        options: [
+          { rank: 'exceeds', label: 'Probed deeply, multiple angles' },
+          { rank: 'meets', label: 'Asked sensible questions' },
+          { rank: 'below', label: 'No questions, or surface-level only' },
+          { rank: 'na', label: 'N/A' }
+        ]
+      },
+      { id: 'data_literacy', text: 'How did they engage with the numbers?', meta: 'Tech / data signal',
+        options: [
+          { rank: 'exceeds', label: 'Synthesized data into real insight' },
+          { rank: 'meets', label: 'Compared and noticed patterns' },
+          { rank: 'below', label: 'Eyeballed it, picked the lowest' },
+          { rank: 'na', label: 'N/A' }
+        ]
+      },
+      { id: 'sheets_fluency', text: 'How did they use Sheets?', meta: 'Google Suite literacy',
+        options: [
+          { rank: 'exceeds', label: 'Sorted, filtered, used it as a tool' },
+          { rank: 'meets', label: 'Used basic functions to find answers' },
+          { rank: 'below', label: 'Just scrolled and squinted' },
+          { rank: 'na', label: 'N/A' }
+        ]
+      },
+      { id: 'kid_centered', text: 'How did they frame their answer?', meta: 'Mission alignment',
+        options: [
+          { rank: 'exceeds', label: 'Holistic read of each kid' },
+          { rank: 'meets', label: 'Connected data back to the student' },
+          { rank: 'below', label: 'Stayed only at the metric level' },
+          { rank: 'na', label: 'N/A' }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'tech',
+    time: 'Quiet block · 25 min',
+    title: 'Tech Fluency Block',
+    isTech: true,
+    setup: 'Sit them at a laptop with the DRI sheet open. Tell them: "I make a new motivation board every week for our cohort. I\'d love to see what you\'d come up with. Take 25 min, use whatever tools you want, walk me through your thinking when I come back."\n\nPROMPT TO GIVE THEM:\n"Build a one-page weekly motivation board I could actually print and post Monday morning. Use this week\'s data from the DRI sheet. It should:\n· Show class progress toward our weekly XP goal\n· Celebrate 2-3 kids who deserve a shoutout\n· Include a class challenge or theme for the week\n· Have one piece of motivational copy that lands for elementary kids\n\nUse AI to draft the copy. Use whatever tool you want to design it."\n\nHand them a small card listing tools they could try: Claude, ChatGPT, Gemini in Docs, Cowork, Canva, Google Docs/Slides. Tell them they\'re free to use anything else too.\n\nWalk away. Come back at 25 min. Look at WHAT they made AND HOW.',
+    questions: [
+      { id: 'tech_reach', text: 'What did they reach for first?', meta: 'AI literacy · floor check',
+        options: [
+          { rank: 'exceeds', label: 'Picked tools intentionally and combined them' },
+          { rank: 'meets', label: 'Opened an AI tool and a design tool, got going' },
+          { rank: 'below', label: 'Opened a blank Doc and started typing' },
+          { rank: 'na', label: 'N/A' }
+        ]
+      },
+      { id: 'tech_prompt', text: 'How did they prompt the AI?', meta: 'AI literacy · core skill',
+        options: [
+          { rank: 'exceeds', label: 'Layered constraints, asked for variants, refined' },
+          { rank: 'meets', label: 'Added context like audience or tone' },
+          { rank: 'below', label: 'Pasted situation verbatim, accepted output' },
+          { rank: 'na', label: 'N/A' }
+        ]
+      },
+      { id: 'tech_iterate', text: 'Did they iterate or ship the first draft?', meta: 'Judgment · the most important',
+        options: [
+          { rank: 'exceeds', label: 'Caught generic/saccharine lines, rewrote' },
+          { rank: 'meets', label: 'Edited a few things' },
+          { rank: 'below', label: 'Shipped what AI gave them' },
+          { rank: 'na', label: 'N/A' }
+        ]
+      },
+      { id: 'tech_polish', text: 'Would you actually print and post it?', meta: 'Tech taste · the deliverable',
+        options: [
+          { rank: 'exceeds', label: 'Yes, genuinely well-designed and kid-facing' },
+          { rank: 'meets', label: 'Maybe, with a few tweaks' },
+          { rank: 'below', label: 'No, looks rough or off-tone' },
+          { rank: 'na', label: 'N/A' }
+        ]
+      },
+      { id: 'tech_articulate', text: 'Could they explain their choices?', meta: 'Meta-fluency · the real tell',
+        options: [
+          { rank: 'exceeds', label: 'Explained tradeoffs, named tool strengths/weaknesses' },
+          { rank: 'meets', label: 'Walked through what they did' },
+          { rank: 'below', label: "Couldn't articulate why" },
+          { rank: 'na', label: 'N/A' }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'guide',
+    time: '2HR Block 2 · 30 min',
+    title: "Guide Don't Solve",
+    setup: 'Pick a student who tends to struggle. Tell the candidate: "For the next 30 minutes of 2HR Learning, [student] is yours. You\'re their guide. Help them through whatever comes up, but don\'t hand them the answers. I\'ll check in after."\n\nThen step back and observe from a distance. You\'re looking for sustained guide stance, not just one moment.',
+    questions: [
+      { id: 'q8', text: 'How did they help when the kid got stuck?', meta: 'Form Q8 · Guide instinct',
+        options: [
+          { rank: 'exceeds', label: 'Built understanding through questions, every time' },
+          { rank: 'meets', label: 'Used questions to guide, mostly' },
+          { rank: 'below', label: 'Defaulted to giving answers' },
+          { rank: 'na', label: 'N/A' }
+        ]
+      },
+      { id: 'q9', text: 'Care + accountability balance over the 30 min?', meta: 'Form Q9 · Guide instinct',
+        options: [
+          { rank: 'exceeds', label: 'Artful balance throughout' },
+          { rank: 'meets', label: 'Generally balanced care with accountability' },
+          { rank: 'below', label: 'Drifted into too soft or too harsh' },
+          { rank: 'na', label: 'N/A' }
+        ]
+      },
+      { id: 'guide_endurance', text: 'How did they hold up when the kid hit walls repeatedly?', meta: 'Sustained guide stance',
+        options: [
+          { rank: 'exceeds', label: 'Stayed patient and curious all 30 min' },
+          { rank: 'meets', label: 'Mostly held it, slipped once or twice' },
+          { rank: 'below', label: 'Got frustrated, rescued, or checked out' },
+          { rank: 'na', label: 'N/A' }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'pivot',
+    time: 'End of day · 15 min',
+    title: 'Solo Check Chart Time',
+    setup: 'Without prior warning, hand them check chart time. "You\'re running it. I\'m stepping out for 15 min. They\'re yours."\n\nGive them only what a guide would normally have: the check charts, the kids, the time. Then leave. Observe from a distance or check in afterward.\n\nThe test is: can they hold the room, structure the time, and run something they barely know, alone?',
+    questions: [
+      { id: 'pivot_flex', text: 'How did they take the handoff?', meta: 'Flexibility signal',
+        options: [
+          { rank: 'exceeds', label: 'Adapted with energy, asked one quick Q, went' },
+          { rank: 'meets', label: 'Took it on without major resistance' },
+          { rank: 'below', label: 'Froze, pushed back, or visibly panicked' },
+          { rank: 'na', label: 'N/A' }
+        ]
+      },
+      { id: 'pivot_structure', text: 'Did they structure the 15 min?', meta: 'Initiative + judgment',
+        options: [
+          { rank: 'exceeds', label: 'Clear plan, sequenced kids, used the time well' },
+          { rank: 'meets', label: 'Loose structure but kept things moving' },
+          { rank: 'below', label: 'Freelanced or let it dissolve into chaos' },
+          { rank: 'na', label: 'N/A' }
+        ]
+      },
+      { id: 'pivot_room', text: 'Did they hold the room?', meta: 'Communication + presence',
+        options: [
+          { rank: 'exceeds', label: 'Calm authority, kids stayed engaged' },
+          { rank: 'meets', label: 'Held attention, mostly' },
+          { rank: 'below', label: 'Lost the room or got steamrolled' },
+          { rank: 'na', label: 'N/A' }
+        ]
+      },
+      { id: 'pivot_resourcefulness', text: 'How did they handle gaps in their knowledge?', meta: 'Tech / instinct',
+        options: [
+          { rank: 'exceeds', label: 'Asked kids in a guide-y way, used tools, stayed in charge' },
+          { rank: 'meets', label: 'Found a workable answer somehow' },
+          { rank: 'below', label: 'Got flustered or asked kids in a panicky way' },
+          { rank: 'na', label: 'N/A' }
+        ]
+      },
+      { id: 'q10', text: 'Where was their attention during the block?', meta: 'Form Q10 · Culture',
+        options: [
+          { rank: 'exceeds', label: 'Fully present with kids' },
+          { rank: 'meets', label: 'Stayed with kids, mostly' },
+          { rank: 'below', label: 'Drifted to phone or checked out' },
+          { rank: 'na', label: 'N/A' }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'debrief',
+    time: '3:30 PM · 5 min',
+    title: 'Debrief Question',
+    setup: 'Lead with: "Walk me through a moment today where you felt unsure of what to do. What did you do, and what would you do differently?" Then shut up and listen.',
+    questions: [
+      { id: 'q7', text: 'How did they reflect?', meta: 'Form Q7 · Initiative',
+        options: [
+          { rank: 'exceeds', label: 'Specific moment + concrete adjustment' },
+          { rank: 'meets', label: 'Named a real moment with some insight' },
+          { rank: 'below', label: '"Felt great, no notes"' },
+          { rank: 'na', label: 'N/A' }
+        ]
+      },
+      { id: 'q11', text: 'What did THEY ask about?', meta: 'Form Q11 · Culture',
+        options: [
+          { rank: 'exceeds', label: 'Articulated mission unprompted' },
+          { rank: 'meets', label: 'Asked about students or the model' },
+          { rank: 'below', label: 'Asked about hours, perks, or logistics' },
+          { rank: 'na', label: 'N/A' }
+        ]
+      },
+      { id: 'comm_skills', text: 'Communication quality in the debrief?', meta: 'Communication rubric',
+        options: [
+          { rank: 'exceeds', label: 'Adjusted style, deeply present' },
+          { rank: 'meets', label: 'Clear and responsive' },
+          { rank: 'below', label: "Tone off, didn't really listen" },
+          { rank: 'na', label: 'N/A' }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'overall',
+    time: 'End of day',
+    title: 'Overall Read',
+    setup: 'Two questions only you can answer once the day is done.',
+    questions: [
+      { id: 'q3', text: 'Did students gravitate to them?', meta: 'Form Q3 · Warmth',
+        options: [
+          { rank: 'exceeds', label: 'Multiple kids sought them out' },
+          { rank: 'meets', label: 'A few kids did' },
+          { rank: 'below', label: 'No, kids stayed away' },
+          { rank: 'na', label: 'N/A' }
+        ]
+      },
+      { id: 'q12', text: 'Would kids be excited to see them tomorrow?', meta: 'Form Q12 · Culture',
+        options: [
+          { rank: 'exceeds', label: 'Definitely yes' },
+          { rank: 'meets', label: 'Probably yes' },
+          { rank: 'below', label: 'No' },
+          { rank: 'na', label: 'N/A' }
+        ]
+      }
+    ]
+  }
+];
+
+const rubricDims = [
+  {
+    id: 'student_connection',
+    title: 'Student Connection',
+    desc: 'Effort to engage, build rapport, draw kids in.',
+    autoFrom: ['q1', 'q3', 'q4'],
+    tiers: {
+      below: 'Minimal effort; passive; spent more time with adults than students.',
+      meets: 'Engaged in conversations; built rapport with several kids; participated when prompted.',
+      exceeds: 'Built strong rapport across the day; created connections without prompting.'
+    }
+  },
+  {
+    id: 'standards_support',
+    title: 'High Standards + High Support',
+    desc: 'Balance between care and accountability.',
+    autoFrom: ['q8', 'q9', 'guide_endurance'],
+    tiers: {
+      below: 'Played enabler ("fun aunt") OR enforcer (nagging); lacked balance.',
+      meets: 'Showed both care and accountability; clear expectations + supportive tone.',
+      exceeds: 'Artful balance of love and high standards across all moments.'
+    }
+  },
+  {
+    id: 'culture_alignment',
+    title: 'Alignment with Alpha Culture',
+    desc: 'Understanding of values, 3 Commitments, model.',
+    autoFrom: ['q10', 'q11', 'q6'],
+    tiers: {
+      below: 'Limited understanding; actions contradicted expectations.',
+      meets: "Showed understanding; aligned actions with Alpha's approach.",
+      exceeds: 'Embodied culture intuitively; able to deliver the 3 Commitments.'
+    }
+  },
+  {
+    id: 'communication',
+    title: 'Communication Skills',
+    desc: 'Clarity, tone, active listening, audience awareness.',
+    autoFrom: ['launch_command', 'comm_skills', 'pivot_room'],
+    tiers: {
+      below: 'Ineffective; inappropriate tone; struggled to listen.',
+      meets: 'Clear and appropriate; listened actively; responded well.',
+      exceeds: 'Exceptional; adjusted style to audience; deeply engaged.'
+    }
+  },
+  {
+    id: 'reflection',
+    title: 'Reflection + Growth Mindset',
+    desc: 'Self-awareness, openness to feedback.',
+    autoFrom: ['q7'],
+    tiers: {
+      below: 'Little reflection; resisted feedback or growth opportunities.',
+      meets: 'Reflected on experiences; acknowledged growth areas; open to learning.',
+      exceeds: 'Actively sought feedback; turned reflections into adjustments.'
+    }
+  },
+  {
+    id: 'tech_literacy',
+    title: 'Tech + AI Literacy',
+    desc: 'Fluency with AI tools, sound tool judgment, taste in artifacts.',
+    autoFrom: ['tech_reach', 'tech_prompt', 'tech_iterate', 'tech_polish', 'tech_articulate', 'sheets_fluency'],
+    tiers: {
+      below: 'Struggled with basics; used AI poorly or not at all; produced messy artifacts.',
+      meets: 'Used AI competently; produced clean work; could explain choices.',
+      exceeds: 'Reached for the right tool reflexively; prompted and iterated skillfully; demonstrated real fluency.'
+    }
+  },
+  {
+    id: 'flexibility',
+    title: 'Flexibility + Solo Capacity',
+    desc: 'Ability to handle handoffs and run things independently.',
+    autoFrom: ['pivot_flex', 'pivot_structure', 'pivot_resourcefulness'],
+    tiers: {
+      below: 'Froze, panicked, or fell apart when given the room solo.',
+      meets: 'Took on the handoff and held things together.',
+      exceeds: 'Adapted with energy; structured the time well; commanded the room alone.'
+    }
+  }
+];
+
+let state = {
+  candidate: '', answers: {}, notes: {},
+  rubricRatings: {}, hire: null, finalNote: '',
+  skippedTasks: {}
+};
+
+function escapeHtml(str) {
+  return String(str || '').replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+}
+
+// ============================================================
+// LOCAL STORAGE
+// ============================================================
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {
+    console.warn('Could not autosave:', e);
+  }
+}
+
+function loadState() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      state = { ...state, ...parsed };
+    }
+  } catch (e) {
+    console.warn('Could not load state:', e);
+  }
+}
+
+function getSavedCandidates() {
+  try {
+    const saved = localStorage.getItem(CANDIDATES_KEY);
+    return saved ? JSON.parse(saved) : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveCandidatesList(list) {
+  try {
+    localStorage.setItem(CANDIDATES_KEY, JSON.stringify(list));
+  } catch (e) {
+    console.warn('Could not save candidates:', e);
+  }
+}
+
+function saveCurrentCandidate() {
+  if (!state.candidate.trim()) {
+    showToast('Add a candidate name first');
+    return;
+  }
+  
+  const list = getSavedCandidates();
+  const existingIndex = list.findIndex(c => 
+    c.candidate.trim().toLowerCase() === state.candidate.trim().toLowerCase() &&
+    new Date(c.savedAt).toDateString() === new Date().toDateString()
+  );
+  
+  const entry = {
+    id: existingIndex >= 0 ? list[existingIndex].id : Date.now().toString(),
+    candidate: state.candidate,
+    savedAt: new Date().toISOString(),
+    state: JSON.parse(JSON.stringify(state))
+  };
+  
+  if (existingIndex >= 0) {
+    list[existingIndex] = entry;
+    showToast(`Updated ${state.candidate}`);
+  } else {
+    list.unshift(entry);
+    showToast(`Saved ${state.candidate}`);
+  }
+  
+  saveCandidatesList(list);
+  updateSavedCount();
+}
+
+function loadCandidate(id) {
+  const list = getSavedCandidates();
+  const entry = list.find(c => c.id === id);
+  if (!entry) return;
+  
+  if (state.candidate && state.candidate !== entry.candidate) {
+    if (!confirm(`Discard current work on "${state.candidate || 'unnamed'}" and load ${entry.candidate}?`)) {
+      return;
+    }
+  }
+  
+  state = { ...entry.state };
+  saveState();
+  rerenderAll();
+  closeSavedPanel();
+  showToast(`Loaded ${entry.candidate}`);
+}
+
+function deleteCandidate(id) {
+  const list = getSavedCandidates();
+  const entry = list.find(c => c.id === id);
+  if (!entry) return;
+  if (!confirm(`Delete saved data for ${entry.candidate}?`)) return;
+  
+  saveCandidatesList(list.filter(c => c.id !== id));
+  updateSavedCount();
+  renderSavedList();
+  showToast(`Deleted ${entry.candidate}`);
+}
+
+function updateSavedCount() {
+  document.getElementById('savedCount').textContent = getSavedCandidates().length;
+}
+
+function openSavedPanel() {
+  renderSavedList();
+  document.getElementById('savedOverlay').classList.add('visible');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeSavedPanel(event) {
+  if (event && event.target.id !== 'savedOverlay' && event.type !== 'click') return;
+  document.getElementById('savedOverlay').classList.remove('visible');
+  document.body.style.overflow = '';
+}
+
+function renderSavedList() {
+  const list = getSavedCandidates();
+  const container = document.getElementById('savedList');
+  
+  if (list.length === 0) {
+    container.innerHTML = `<div class="saved-empty">No saved candidates yet.<br>Save a candidate after you finish their day.</div>`;
+    return;
+  }
+  
+  container.innerHTML = `<div class="saved-list">${list.map(entry => {
+    const date = new Date(entry.savedAt);
+    const dateStr = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    const timeStr = date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+    const hire = entry.state.hire;
+    const hireClass = hire === 'yes' ? 'yes' : hire === 'no' ? 'no' : 'unset';
+    const hireLabel = hire === 'yes' ? 'Hired' : hire === 'no' ? 'No Hire' : 'Pending';
+    
+    return `
+      <div class="saved-entry">
+        <div class="saved-entry-top">
+          <div>
+            <div class="saved-entry-name">${escapeHtml(entry.candidate)}</div>
+            <div class="saved-entry-meta">${dateStr} · ${timeStr}</div>
+          </div>
+          <div class="saved-entry-hire ${hireClass}">${hireLabel}</div>
+        </div>
+        <div class="saved-entry-actions">
+          <button class="saved-action-btn load" onclick="loadCandidate('${entry.id}')">Load</button>
+          <button class="saved-action-btn delete" onclick="deleteCandidate('${entry.id}')">Delete</button>
+        </div>
+      </div>
+    `;
+  }).join('')}</div>`;
+}
+
+// ============================================================
+// RENDERING
+// ============================================================
+function renderTasks() {
+  const container = document.getElementById('tasksContainer');
+  container.innerHTML = tasks.map((task, i) => `
+    <div class="task-card ${task.isTech ? 'tech-task' : ''}" id="task-${task.id}">
+      <div class="task-header" onclick="toggleTask('${task.id}')">
+        <div class="task-header-content">
+          <div class="task-meta">
+            <span class="task-number">${String(i + 1).padStart(2, '0')}</span>
+            <span class="task-time">${task.time}</span>
+            ${task.isTech ? '<span class="tech-pill">Tech</span>' : ''}
+          </div>
+          <div class="task-title">${task.title}</div>
+        </div>
+        <div class="task-status" id="status-${task.id}"></div>
+      </div>
+      <div class="task-body" id="body-${task.id}">
+        <div class="skip-row">
+          <button class="skip-btn" id="skip-${task.id}" onclick="toggleSkip('${task.id}')">
+            Skip · didn't run
+          </button>
+        </div>
+        <div class="setup-box">
+          <span class="setup-label">Setup</span>
+          <div class="setup-content">${escapeHtml(task.setup)}</div>
+        </div>
+        ${task.questions.map(q => `
+          <div class="question">
+            <div class="question-text">${q.text}</div>
+            <div class="question-meta">${q.meta}</div>
+            <div class="options">
+              ${q.options.map(opt => `
+                <button class="option-btn" data-rank="${opt.rank}" data-qid="${q.id}" onclick="setAnswer('${q.id}', '${opt.rank}')">${escapeHtml(opt.label)}</button>
+              `).join('')}
+            </div>
+            <textarea class="note-input" placeholder="Quick note (optional)…" onchange="setNote('${q.id}', this.value)" id="note-${q.id}"></textarea>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderRubricCard() {
+  const container = document.getElementById('rubricContainer');
+  container.innerHTML = `
+    <div class="rubric-card">
+      <div class="rubric-header">
+        <div class="rubric-eyebrow">Official Rubric · 6 Dimensions</div>
+        <div class="rubric-title">Confirm or Override</div>
+        <div class="rubric-helper">Auto-set from your tap-throughs above. Tap to adjust.</div>
+      </div>
+      ${rubricDims.map(dim => `
+        <div class="rubric-dim" id="dim-${dim.id}">
+          <div class="rubric-dim-title">${dim.title}</div>
+          <div class="rubric-dim-desc">${dim.desc}</div>
+          <div class="options">
+            <button class="option-btn" data-rank="exceeds" onclick="setRubric('${dim.id}', 'exceeds')">Exceeds</button>
+            <button class="option-btn" data-rank="meets" onclick="setRubric('${dim.id}', 'meets')">Meets</button>
+            <button class="option-btn" data-rank="below" onclick="setRubric('${dim.id}', 'below')">Below</button>
+            <button class="option-btn" data-rank="na" onclick="setRubric('${dim.id}', 'na')">N/A</button>
+          </div>
+          <button class="toggle-tier-btn" onclick="toggleTier('dim-${dim.id}')">Show full rubric language</button>
+          <div class="tier-text" id="tier-dim-${dim.id}">
+            <strong>Exceeds:</strong> ${dim.tiers.exceeds}<br>
+            <strong>Meets:</strong> ${dim.tiers.meets}<br>
+            <strong>Below:</strong> ${dim.tiers.below}
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function rerenderAll() {
+  // Rebuild tasks/rubric, then apply state
+  renderTasks();
+  renderRubricCard();
+  document.getElementById('candidateName').value = state.candidate || '';
+  document.getElementById('finalNote').value = state.finalNote || '';
+  
+  // Apply answers
+  Object.entries(state.answers).forEach(([qId, value]) => {
+    const buttons = document.querySelectorAll(`[data-qid="${qId}"]`);
+    buttons.forEach(b => b.classList.toggle('selected', b.dataset.rank === value));
+  });
+  
+  // Apply notes
+  Object.entries(state.notes).forEach(([qId, val]) => {
+    const note = document.getElementById(`note-${qId}`);
+    if (note) note.value = val || '';
+  });
+  
+  // Apply skipped tasks
+  Object.entries(state.skippedTasks).forEach(([taskId, isSkipped]) => {
+    if (!isSkipped) return;
+    const card = document.getElementById(`task-${taskId}`);
+    const btn = document.getElementById(`skip-${taskId}`);
+    const status = document.getElementById(`status-${taskId}`);
+    if (card) card.classList.add('skipped');
+    if (btn) {
+      btn.classList.add('active');
+      btn.textContent = 'Skipped · click to undo';
+    }
+    if (status) {
+      status.classList.add('skipped');
+      status.textContent = 'N/A';
+    }
+  });
+  
+  // Apply rubric ratings
+  Object.entries(state.rubricRatings).forEach(([dimId, value]) => {
+    if (dimId.endsWith('_manual')) return;
+    updateRubricDisplay(dimId, value);
+  });
+  
+  // Apply hire decision
+  if (state.hire) {
+    document.querySelectorAll('.hire-btn').forEach(b => {
+      b.classList.toggle('selected', b.dataset.value === state.hire);
+    });
+  }
+  
+  updateProgress();
+  updateTaskStatus();
+}
+
+// ============================================================
+// INTERACTIONS
+// ============================================================
+function toggleTask(taskId) {
+  document.getElementById(`body-${taskId}`).classList.toggle('open');
+}
+
+function toggleTier(qId) {
+  document.getElementById(`tier-${qId}`).classList.toggle('visible');
+}
+
+function toggleSkip(taskId) {
+  const isSkipped = state.skippedTasks[taskId];
+  state.skippedTasks[taskId] = !isSkipped;
+  
+  const card = document.getElementById(`task-${taskId}`);
+  const btn = document.getElementById(`skip-${taskId}`);
+  const status = document.getElementById(`status-${taskId}`);
+  
+  if (state.skippedTasks[taskId]) {
+    const task = tasks.find(t => t.id === taskId);
+    task.questions.forEach(q => {
+      state.answers[q.id] = 'na';
+      const buttons = document.querySelectorAll(`[data-qid="${q.id}"]`);
+      buttons.forEach(b => b.classList.toggle('selected', b.dataset.rank === 'na'));
+    });
+    card.classList.add('skipped');
+    card.classList.remove('complete');
+    btn.classList.add('active');
+    btn.textContent = 'Skipped · click to undo';
+    status.classList.remove('complete');
+    status.classList.add('skipped');
+    status.textContent = 'N/A';
+  } else {
+    const task = tasks.find(t => t.id === taskId);
+    task.questions.forEach(q => {
+      delete state.answers[q.id];
+      const buttons = document.querySelectorAll(`[data-qid="${q.id}"]`);
+      buttons.forEach(b => b.classList.remove('selected'));
+    });
+    card.classList.remove('skipped');
+    btn.classList.remove('active');
+    btn.textContent = "Skip · didn't run";
+    status.classList.remove('skipped');
+    status.textContent = '';
+  }
+  
+  rubricDims.forEach(dim => {
+    if (!state.rubricRatings[dim.id + '_manual']) {
+      const inferred = inferRubricTier(dim.id);
+      if (inferred) {
+        state.rubricRatings[dim.id] = inferred;
+        updateRubricDisplay(dim.id, inferred);
+      } else {
+        delete state.rubricRatings[dim.id];
+        const dimCard = document.getElementById(`dim-${dim.id}`);
+        if (dimCard) dimCard.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+      }
+    }
+  });
+  
+  updateProgress();
+  updateTaskStatus();
+  saveState();
+}
+
+const rankOrder = { below: 0, meets: 1, exceeds: 2 };
+const orderToRank = { 0: 'below', 1: 'meets', 2: 'exceeds' };
+
+function inferRubricTier(dimId) {
+  const dim = rubricDims.find(d => d.id === dimId);
+  const vals = dim.autoFrom.map(qid => state.answers[qid]).filter(v => v && v !== 'na');
+  if (!vals.length) return null;
+  const avg = vals.reduce((s, v) => s + rankOrder[v], 0) / vals.length;
+  return orderToRank[Math.round(avg)];
+}
+
+function setAnswer(qId, value) {
+  state.answers[qId] = value;
+  const buttons = document.querySelectorAll(`[data-qid="${qId}"]`);
+  buttons.forEach(b => b.classList.toggle('selected', b.dataset.rank === value));
+  
+  rubricDims.forEach(dim => {
+    if (!state.rubricRatings[dim.id + '_manual']) {
+      const inferred = inferRubricTier(dim.id);
+      if (inferred) {
+        state.rubricRatings[dim.id] = inferred;
+        updateRubricDisplay(dim.id, inferred);
+      }
+    }
+  });
+  
+  updateProgress();
+  updateTaskStatus();
+  saveState();
+}
+
+function setRubric(dimId, value) {
+  state.rubricRatings[dimId] = value;
+  state.rubricRatings[dimId + '_manual'] = true;
+  updateRubricDisplay(dimId, value);
+  updateProgress();
+  saveState();
+}
+
+function updateRubricDisplay(dimId, value) {
+  const card = document.getElementById(`dim-${dimId}`);
+  if (!card) return;
+  card.querySelectorAll('.option-btn').forEach(btn => {
+    btn.classList.toggle('selected', btn.dataset.rank === value);
+  });
+}
+
+function setNote(qId, value) {
+  state.notes[qId] = value;
+  saveState();
+}
+
+function setHire(value) {
+  state.hire = value;
+  document.querySelectorAll('.hire-btn').forEach(btn => {
+    btn.classList.toggle('selected', btn.dataset.value === value);
+  });
+  updateProgress();
+  saveState();
+}
+
+function updateProgress() {
+  const totalQs = tasks.reduce((sum, t) => sum + t.questions.length, 0);
+  const totalDims = rubricDims.length;
+  const total = totalQs + totalDims + 1;
+  const answered = Object.keys(state.answers).length 
+    + rubricDims.filter(d => state.rubricRatings[d.id]).length
+    + (state.hire ? 1 : 0);
+  const pct = Math.round((answered / total) * 100);
+  document.getElementById('progressFill').style.width = `${pct}%`;
+  document.getElementById('progressLabel').textContent = `${pct}%`;
+}
+
+function updateTaskStatus() {
+  tasks.forEach(task => {
+    if (state.skippedTasks[task.id]) return;
+    const allAnswered = task.questions.every(q => state.answers[q.id]);
+    const status = document.getElementById(`status-${task.id}`);
+    const card = document.getElementById(`task-${task.id}`);
+    if (!status || !card) return;
+    if (allAnswered) {
+      status.classList.add('complete');
+      status.classList.remove('skipped');
+      status.textContent = '✓';
+      card.classList.add('complete');
+    } else {
+      status.classList.remove('complete');
+      status.classList.remove('skipped');
+      status.textContent = '';
+      card.classList.remove('complete');
+    }
+  });
+}
+
+document.getElementById('candidateName').addEventListener('input', e => {
+  state.candidate = e.target.value;
+  saveState();
+});
+
+document.getElementById('finalNote').addEventListener('input', e => {
+  state.finalNote = e.target.value;
+  saveState();
+});
+
+// ============================================================
+// OUTPUT GENERATION
+// ============================================================
+const formMapping = [
+  { id: 'q1', formQ: '1. Smile and genuine enthusiasm throughout the day', section: 'Warmth & Connection' },
+  { id: 'q2', formQ: '2. Learned student names without being prompted', section: 'Warmth & Connection', autoNa: true },
+  { id: 'q3', formQ: '3. Students sought out candidate on their own', section: 'Warmth & Connection' },
+  { id: 'q4', formQ: '4. Lit up when interacting with kids', section: 'Warmth & Connection' },
+  { id: 'q5', formQ: '5. Jumped in and engaged without being asked', section: 'Initiative & Ownership', combine: ['q5_a', 'pivot_flex'] },
+  { id: 'q6', formQ: '6. Proactively asked questions about model / students / help', section: 'Initiative & Ownership' },
+  { id: 'q7', formQ: '7. Adjusted approach after receiving feedback', section: 'Initiative & Ownership' },
+  { id: 'q8', formQ: '8. Guided rather than gave answers', section: 'Guide Instinct' },
+  { id: 'q9', formQ: '9. Held high standards while supportive', section: 'Guide Instinct' },
+  { id: 'q10', formQ: '10. Focused on kids over screens / adult conversation', section: 'Culture Fit' },
+  { id: 'q11', formQ: '11. Mission alignment, asked about impact', section: 'Culture Fit' },
+  { id: 'q12', formQ: '12. Students excited to see them tomorrow', section: 'Culture Fit' }
+];
+
+function aggregateAnswer(item) {
+  if (item.autoNa) return 'na';
+  if (item.combine) {
+    const values = item.combine.map(id => state.answers[id]).filter(v => v && v !== 'na');
+    if (!values.length) {
+      const allNa = item.combine.every(id => state.answers[id] === 'na');
+      if (allNa) return 'na';
+      return null;
+    }
+    if (values.includes('below')) return 'below';
+    if (values.every(v => v === 'exceeds')) return 'exceeds';
+    return 'meets';
+  }
+  return state.answers[item.id] || null;
+}
+
+function toFormAnswer(val, autoNa) {
+  if (autoNa) return 'Answer from gut · not tracked';
+  if (val === 'exceeds' || val === 'meets') return 'Yes';
+  if (val === 'below') return 'No';
+  if (val === 'na') return 'N/A · not observed';
+  return 'Not recorded';
+}
+
+function tierLabel(val) {
+  if (val === 'exceeds') return 'Exceeds';
+  if (val === 'meets') return 'Meets';
+  if (val === 'below') return 'Below';
+  if (val === 'na') return 'N/A';
+  return 'Not set';
+}
+
+function generateJustification() {
+  const measuredItems = formMapping.filter(m => !m.autoNa);
+  const observed = measuredItems.map(m => aggregateAnswer(m)).filter(v => v && v !== 'na');
+  const formYes = observed.filter(v => v === 'exceeds' || v === 'meets').length;
+  const totalObserved = observed.length;
+  
+  const exceedsDims = rubricDims.filter(d => state.rubricRatings[d.id] === 'exceeds');
+  const belowDims = rubricDims.filter(d => state.rubricRatings[d.id] === 'below');
+  
+  const positives = [];
+  const negatives = [];
+  Object.entries(state.notes).forEach(([qId, note]) => {
+    if (!note.trim()) return;
+    const val = state.answers[qId];
+    if (val === 'exceeds') positives.unshift(note.trim());
+    else if (val === 'meets') positives.push(note.trim());
+    else if (val === 'below') negatives.push(note.trim());
+  });
+  
+  const skippedCount = Object.values(state.skippedTasks).filter(Boolean).length;
+  
+  const name = state.candidate || 'Candidate';
+  let text = '';
+  
+  if (state.hire === 'yes') {
+    text = `${name} demonstrated strong fit. `;
+    if (exceedsDims.length > 0) {
+      text += `Strongest in ${exceedsDims.map(d => d.title).join(' and ')}. `;
+    }
+    if (positives.length > 0) {
+      text += `Specifically: ${positives[0]}.`;
+      if (positives.length > 1) text += ` Also: ${positives[1]}.`;
+    } else {
+      text += `Scored ${formYes}/${totalObserved} on observed rubric items.`;
+    }
+  } else if (state.hire === 'no') {
+    text = `${name} did not meet the bar. `;
+    if (belowDims.length > 0) {
+      text += `Key weakness in ${belowDims.map(d => d.title).join(' and ')}. `;
+    }
+    if (negatives.length > 0) {
+      text += `Specifically: ${negatives[0]}.`;
+      if (negatives.length > 1) text += ` Compounded by: ${negatives[1]}.`;
+    }
+  } else {
+    text = 'Hire decision not yet recorded.';
+  }
+  
+  if (skippedCount > 0) {
+    text += ` (${skippedCount} task${skippedCount > 1 ? 's' : ''} not run today.)`;
+  }
+  
+  if (state.finalNote.trim()) {
+    text += ` ${state.finalNote.trim()}`;
+  }
+  
+  return text;
+}
+
+function generateFullSummary() {
+  const name = state.candidate || 'Candidate';
+  let text = `SHADOW DAY SUMMARY · ${name}\n${new Date().toLocaleDateString()}\n\n`;
+  
+  text += 'OFFICIAL RUBRIC\n';
+  rubricDims.forEach(d => {
+    const r = state.rubricRatings[d.id];
+    text += `· ${d.title}: ${r ? tierLabel(r) : 'Not set'}\n`;
+  });
+  
+  text += '\nFORM RESPONSES\n';
+  formMapping.forEach(item => {
+    const val = aggregateAnswer(item);
+    text += `Q${item.id.replace('q', '')}: ${toFormAnswer(val, item.autoNa)}\n`;
+  });
+  
+  const skipped = tasks.filter(t => state.skippedTasks[t.id]);
+  if (skipped.length > 0) {
+    text += `\nTASKS NOT RUN: ${skipped.map(t => t.title).join(', ')}\n`;
+  }
+  
+  text += `\nHIRE: ${state.hire ? state.hire.toUpperCase() : 'Not set'}\n\n`;
+  text += `JUSTIFICATION\n${generateJustification()}`;
+  
+  return text;
+}
+
+function generateOutput() {
+  const output = document.getElementById('outputContent');
+  const meta = document.getElementById('outputMeta');
+  
+  meta.innerHTML = state.candidate 
+    ? `<strong>${escapeHtml(state.candidate)}</strong> · ${new Date().toLocaleString()}`
+    : new Date().toLocaleString();
+  
+  let html = '';
+  
+  const skipped = tasks.filter(t => state.skippedTasks[t.id]);
+  if (skipped.length > 0) {
+    html += `<div class="skip-warning">Note · ${skipped.length} task${skipped.length > 1 ? 's' : ''} not run: ${skipped.map(t => t.title).join(', ')}</div>`;
+  }
+  
+  html += `<div class="output-subhead">Official Rubric</div>`;
+  rubricDims.forEach(d => {
+    const r = state.rubricRatings[d.id];
+    html += `
+      <div class="output-row">
+        <div class="output-q">${d.title}</div>
+        <div class="output-a"><span class="rubric-tier-display ${r || ''}">${r ? tierLabel(r) : 'Not set'}</span></div>
+      </div>
+    `;
+  });
+  
+  let currentSection = '';
+  formMapping.forEach(item => {
+    if (item.section !== currentSection) {
+      currentSection = item.section;
+      html += `<div class="output-subhead">Form · ${currentSection}</div>`;
+    }
+    const val = aggregateAnswer(item);
+    const display = toFormAnswer(val, item.autoNa);
+    let cls = '';
+    if (item.autoNa) cls = 'na';
+    else if (val === 'exceeds' || val === 'meets') cls = 'yes';
+    else if (val === 'below') cls = 'no';
+    else if (val === 'na') cls = 'na';
+    html += `
+      <div class="output-row">
+        <div class="output-q">${item.formQ}</div>
+        <div class="output-a ${cls}">${display}</div>
+      </div>
+    `;
+  });
+  
+  html += `<div class="output-subhead">The Call</div>`;
+  html += `<div class="output-row"><div class="output-q">Should we hire?</div><div class="output-a ${state.hire === 'yes' ? 'yes' : 'no'}">${state.hire ? state.hire.toUpperCase() : 'Not set'}</div></div>`;
+  
+  html += `<div class="output-justify"><span class="output-justify-label">Justification</span>${generateJustification()}</div>`;
+  
+  output.innerHTML = html;
+  document.getElementById('outputSection').classList.add('visible');
+  document.getElementById('outputSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function showToast(message) {
+  const toast = document.getElementById('toast');
+  toast.textContent = message;
+  toast.classList.add('visible');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => toast.classList.remove('visible'), 2400);
+}
+
+function copyJustification() {
+  navigator.clipboard.writeText(generateJustification()).then(() => {
+    showToast('Justification copied');
+  });
+}
+
+function copyFullSummary() {
+  navigator.clipboard.writeText(generateFullSummary()).then(() => {
+    showToast('Full summary copied');
+  });
+}
+
+function resetAll() {
+  if (!confirm('Reset everything for the next candidate? Saved candidates in your archive will not be affected.')) return;
+  state = {
+    candidate: '', answers: {}, notes: {},
+    rubricRatings: {}, hire: null, finalNote: '',
+    skippedTasks: {}
+  };
+  saveState();
+  rerenderAll();
+  document.getElementById('outputSection').classList.remove('visible');
+  showToast('Reset complete');
+}
+
+// ============================================================
+// INIT
+// ============================================================
+loadState();
+rerenderAll();
+updateSavedCount();
+
+// Close panel on Escape
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeSavedPanel();
+});
+</script>
+</body>
+</html>
